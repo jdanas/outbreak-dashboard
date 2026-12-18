@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>72h activation plan</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #fafafa; --fg: #18181b; --muted: #63636b; --line: #e4e4e7; --soft: #f1f1f3;
+    --accent: #ea580c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #111113; --fg: #f4f4f5; --muted: #a1a1aa; --line: #2a2a2e; --soft: #1b1b1e; --accent: #fb923c; }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 14px/1.5 ui-sans-serif, -apple-system, "Segoe UI", system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 32px 24px 64px; }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 40px; }
+  h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; margin: 0; }
+  h2 { font-size: 15px; font-weight: 600; margin: 48px 0 12px; }
+  nav { display: flex; gap: 4px; }
+  nav button, button[type=reset] {
+    font: inherit; color: var(--muted); background: none; border: 1px solid transparent;
+    border-radius: 6px; padding: 6px 12px; cursor: pointer;
+  }
+  nav button[aria-selected=true] { color: var(--fg); border-color: var(--line); background: var(--soft); }
+  button:active { transform: translateY(1px); }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .muted { color: var(--muted); }
+
+  /* Page 1 */
+  .layout { display: grid; grid-template-columns: 1fr 260px; gap: 56px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto auto; gap: 24px; padding-bottom: 32px; border-bottom: 1px solid var(--line); }
+  .kpi { display: flex; flex-direction: column; gap: 2px; }
+  .kpi strong { white-space: nowrap; font-size: 30px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; }
+  .kpi span { font-size: 12px; }
+  .kpi.total strong { color: var(--accent); }
+  table { border-collapse: collapse; width: 100%; }
+  th { text-align: left; font-weight: 500; color: var(--muted); font-size: 12px; padding: 8px 12px; }
+  #grid { margin-top: 24px; }
+  #grid td { padding: 4px; }
+  #grid th[scope=row] { font-size: 14px; color: var(--fg); }
+  .cell {
+    border-radius: 6px; padding: 12px 14px; min-height: 92px;
+    background: color-mix(in oklab, var(--accent) calc(var(--s) * 55%), var(--soft));
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .cell strong { font-size: 22px; font-weight: 600; line-height: 1.1; }
+  .cell span { font-size: 12px; }
+  .cell.none strong { color: var(--muted); font-weight: 400; }
+  .flag { font-size: 11px; font-weight: 600; color: var(--fg); border: 1px solid currentColor; border-radius: 4px; padding: 0 4px; margin-left: 6px; vertical-align: 3px; cursor: help; }
+  .note { font-size: 12px; color: var(--muted); margin-top: 16px; max-width: 70ch; }
+
+  form { display: flex; flex-direction: column; gap: 20px; }
+  .ctl { display: grid; grid-template-columns: 1fr auto; gap: 6px 8px; }
+  .ctl label { font-size: 13px; }
+  .ctl output { font-size: 13px; color: var(--muted); }
+  .ctl input[type=range] { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); margin: 0; }
+  .toggle { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  .toggle input { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; }
+  form hr { border: 0; border-top: 1px solid var(--line); margin: 0; width: 100%; }
+  button[type=reset] { align-self: flex-start; border-color: var(--line); color: var(--fg); }
+
+  /* Page 2 */
+  .toolbar { display: flex; align-items: center; gap: 12px; }
+  select { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; }
+  .legend { display: flex; gap: 20px; font-size: 12px; color: var(--muted); margin-left: auto; }
+  .legend i { display: inline-block; width: 16px; height: 0; border-top: 2px solid var(--fg); vertical-align: middle; margin-right: 6px; }
+  .legend i.avail { border-top: 2px dashed var(--accent); }
+  .legend i.band { height: 10px; border: 0; background: var(--soft); outline: 1px solid var(--line); }
+  .charts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 24px; }
+  .chart h3 { font-size: 13px; font-weight: 500; margin: 0 0 4px; }
+  .chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .chart text { font-size: 10px; fill: var(--muted); }
+  #dq td { padding: 10px 12px; border-top: 1px solid var(--line); vertical-align: top; }
+  #dq tr:first-child td { border-top: 0; }
+
+  .status { color: var(--muted); }
+  .status.error { color: var(--fg); border-left: 3px solid var(--accent); padding-left: 12px; }
+
+  @media (max-width: 1024px) {
+    .layout { grid-template-columns: 1fr; gap: 40px; }
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .charts { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 640px) {
+    .charts { grid-template-columns: 1fr; }
+    #grid { display: block; overflow-x: auto; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 id="title">72h activation plan</h1>
+    <nav role="tablist">
+      <button role="tab" data-page="plan" aria-selected="true">Activation plan</button>
+      <button role="tab" data-page="trend" aria-selected="false">Trend and data quality</button>
+    </nav>
+  </header>
+
+  <main>
+    <p id="status" class="status">Loading data</p>
+    <label id="pick" class="toggle" hidden>CSV files <input type="file" accept=".csv" multiple></label>
+
+    <section id="plan" role="tabpanel" hidden>
+      <div class="layout">
+        <div>
+          <div id="kpis" class="kpis"></div>
+          <table id="grid"></table>
+          <p class="note">Each cell: activations, 72h cost and the latest time to activate. Darker means a bigger peak shortfall. DQ marks a data-quality note: hover it to read.</p>
+        </div>
+        <form id="controls">
+          <div class="ctl"><label for="demand">Demand change</label><output for="demand">0%</output>
+            <input id="demand" name="demand" type="range" min="-30" max="30" step="5" value="0"></div>
+          <div class="ctl"><label for="BED">Bed availability change</label><output for="BED">0%</output>
+            <input id="BED" name="BED" type="range" min="-30" max="30" step="5" value="0"></div>
+          <div class="ctl"><label for="NUR">Nurse availability change</label><output for="NUR">0%</output>
+            <input id="NUR" name="NUR" type="range" min="-30" max="30" step="5" value="0"></div>
+          <div class="ctl"><label for="MOB">Mobile team availability change</label><output for="MOB">0%</output>
+            <input id="MOB" name="MOB" type="range" min="-30" max="30" step="5" value="0"></div>
+          <div class="ctl"><label for="PPE">PPE availability change</label><output for="PPE">0%</output>
+            <input id="PPE" name="PPE" type="range" min="-30" max="30" step="5" value="0"></div>
+          <div class="ctl"><label for="buffer">Safety buffer</label><output for="buffer">0%</output>
+            <input id="buffer" name="buffer" type="range" min="0" max="20" step="5" value="0"></div>
+          <hr>
+          <label class="toggle"><input type="checkbox" name="move"> Move teams between sites</label>
+          <button type="reset">Reset</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="trend" role="tabpanel" hidden>
+      <div class="toolbar">
+        <label for="resource">Resource</label>
+        <select id="resource"></select>
+        <div class="legend"><span><i></i>Required</span><span><i class="avail"></i>Available</span><span><i class="band"></i>72h window</span></div>
+      </div>
+      <div id="charts" class="charts"></div>
+      <h2>Data-quality log</h2>
+      <table id="dq"></table>
+    </section>
+  </main>
+</div>
+<script type="module" src="./app.ts"></script>
+</body>
+</html>
